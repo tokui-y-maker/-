@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>松阪ツールハブ</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: #e0dfd8;
+    --border2: #cccbc2;
+    --text: #1a1917;
+    --text2: #6b6a64;
+    --text3: #9b9a94;
+    --accent: #1a5c3a;
+    --accent-light: #e8f3ed;
+    --accent2: #8b5e2a;
+    --accent2-light: #f5ede0;
+    --red: #c0392b;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* ── ヘッダー ── */
+  header {
+    background: var(--text);
+    color: #fff;
+    padding: 0 24px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header .logo {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: .04em;
+    color: #fff;
+  }
+  header .logo span { color: #6dce9a; }
+  header .subtitle {
+    font-size: 11px;
+    color: #888;
+    letter-spacing: .05em;
+  }
+  header .ver {
+    margin-left: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: #555;
+  }
+
+  /* ── レイアウト ── */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+
+  /* ── ツールナビ ── */
+  .tab-nav {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 6px 14px;
+    border-radius: 99px;
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 12px;
+    font-family: 'Noto Sans JP', sans-serif;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .tab-btn.active {
+    background: var(--text);
+    color: #fff;
+    border-color: var(--text);
+  }
+
+  /* ── ツールパネル ── */
+  .tool-panel { display: none; }
+  .tool-panel.active { display: block; }
+
+  .tool-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .tool-icon {
+    width: 36px; height: 36px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .tool-title { font-size: 16px; font-weight: 700; }
+  .tool-desc { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  /* ── カード ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 14px;
+  }
+
+  /* ── フォーム共通 ── */
+  .form-grid {
+    display: grid;
+    gap: 12px;
+  }
+  .form-grid.col2 { grid-template-columns: 1fr 1fr; }
+  .form-grid.col3 { grid-template-columns: 1fr 1fr 1fr; }
+  .form-grid.col21 { grid-template-columns: 2fr 1fr; }
+  @media(max-width:600px){
+    .form-grid.col2,.form-grid.col3,.form-grid.col21{ grid-template-columns:1fr; }
+  }
+
+  label.fl {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  label.fl span {
+    font-size: 11px;
+    color: var(--text2);
+    font-weight: 500;
+    letter-spacing: .04em;
+  }
+  select, input[type=number], input[type=text] {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    transition: border-color .15s;
+    appearance: auto;
+  }
+  select:focus, input:focus { border-color: var(--accent); }
+
+  /* ── 結果エリア ── */
+  .result-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media(max-width:500px){ .result-grid{ grid-template-columns:1fr 1fr; } }
+
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+  }
+  .metric .ml { font-size: 11px; color: var(--text3); margin-bottom: 3px; }
+  .metric .mv { font-size: 18px; font-weight: 700; color: var(--text); }
+
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text2);
+  }
+  .result-row:last-child { border: none; }
+  .result-row .rv { color: var(--text); font-weight: 500; }
+
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    margin-top: 6px;
+    border-top: 2px solid var(--border2);
+  }
+  .total-row .tl { font-size: 14px; font-weight: 700; }
+  .total-row .tv { font-size: 26px; font-weight: 700; color: var(--accent); font-family: 'IBM Plex Mono', monospace; }
+
+  /* バッジ */
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-weight: 500;
+  }
+  .badge-kei  { background: #e8f3ed; color: #1a5c3a; }
+  .badge-truck { background: #f5ede0; color: #8b5e2a; }
+  .badge-lg   { background: #fde8e6; color: #a0291c; }
+  .badge-dist { background: #edf0f7; color: #3a4a7a; }
+
+  /* ── Coming soon ── */
+  .coming-soon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 20px;
+    color: var(--text3);
+    gap: 10px;
+  }
+  .coming-soon .cs-icon { font-size: 36px; opacity: .4; }
+  .coming-soon p { font-size: 13px; }
+
+  /* ── フッター ── */
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 11px;
+    color: var(--text3);
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">MATSUSAKA<span>TOOLS</span></div>
+  <div class="subtitle">株式会社ラシックワークス</div>
+  <div class="ver">v1.3</div>
+</header>
+
+<div class="container">
+
+  <!-- タブナビ -->
+  <nav class="tab-nav" id="tabNav">
+    <button class="tab-btn active" data-target="toll">🚗 高速料金・ガソリン代</button>
+    <button class="tab-btn" data-target="coming1">📐 現場計算（準備中）</button>
+    <button class="tab-btn" data-target="coming2">📋 見積補助（準備中）</button>
+  </nav>
+
+  <!-- ===== ツール1: 高速料金 ===== -->
+  <div class="tool-panel active" id="panel-toll">
+    <div class="tool-header">
+      <div class="tool-icon">🚗</div>
+      <div>
+        <div class="tool-title">高速料金・ガソリン代計算</div>
+        <div class="tool-desc">松阪IC 発 → 各インターチェンジ｜ETC割引・車種対応</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="form-grid col2" style="margin-bottom:12px">
+        <label class="fl">
+          <span>車種</span>
+          <select id="carType">
+            <option value="kei">軽自動車</option>
+            <option value="truck">中型トラック（中型車）</option>
+            <option value="largetruck">大型トラック（大型車）</option>
+          </select>
+        </label>
+        <label class="fl">
+          <span>ETC割引</span>
+          <select id="discount">
+            <option value="normal">平日・通常</option>
+            <option value="holiday">休日割引（30%OFF）</option>
+            <option value="night">深夜割引（30%OFF）</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-grid col21" style="margin-bottom:12px">
+        <label class="fl">
+          <span>目的地IC</span>
+          <select id="destIC">
+            <optgroup label="── 三重県内（伊勢道方面）──">
+              <option value="0">勢和多気IC</option>
+              <option value="1">伊勢IC</option>
+              <option value="2">一志嬉野IC</option>
+              <option value="3">久居IC</option>
+              <option value="4">津IC</option>
+              <option value="5">芸濃IC</option>
+              <option value="6">伊勢関IC</option>
+            </optgroup>
+            <optgroup label="── 三重県内（東名阪方面）──">
+              <option value="7">亀山IC</option>
+              <option value="8">鈴鹿IC</option>
+              <option value="9">四日市IC</option>
+              <option value="10">四日市東IC</option>
+              <option value="11">桑名IC</option>
+              <option value="12">桑名東IC</option>
+              <option value="13">長島IC</option>
+            </optgroup>
+            <optgroup label="── 愛知県方面 ──">
+              <option value="14">弥富IC</option>
+              <option value="15">蟹江IC</option>
+              <option value="16">名古屋西IC</option>
+              <option value="17">小牧IC</option>
+              <option value="18">小牧東IC</option>
+              <option value="19">春日井IC</option>
+              <option value="20">名古屋IC（東名）</option>
+              <option value="21">豊田IC</option>
+              <option value="22">豊川IC</option>
+              <option value="23">岡崎IC</option>
+              <option value="24">安城IC</option>
+              <option value="25">知立IC</option>
+            </optgroup>
+            <optgroup label="── 静岡県方面 ──">
+              <option value="26">浜松IC</option>
+              <option value="27">磐田IC</option>
+              <option value="28">袋井IC</option>
+              <option value="29">掛川IC</option>
+              <option value="30">藤枝IC</option>
+              <option value="31">静岡IC</option>
+            </optgroup>
+            <optgroup label="── 岐阜県方面 ──">
+              <option value="32">各務原IC</option>
+              <option value="33">岐阜羽島IC</option>
+              <option value="34">大垣IC</option>
+              <option value="35">関ヶ原IC</option>
+            </optgroup>
+            <optgroup label="── 滋賀・京都方面 ──">
+              <option value="36">草津JCT/IC（名神）</option>
+              <option value="37">大津IC</option>
+              <option value="38">京都東IC</option>
+              <option value="39">京都南IC</option>
+            </optgroup>
+            <optgroup label="── 大阪・兵庫方面 ──">
+              <option value="40">吹田IC（名神）</option>
+              <option value="41">茨木IC</option>
+              <option value="42">豊中IC</option>
+              <option value="43">西宮IC（名神）</option>
+              <option value="44">尼崎IC</option>
+              <option value="45">神戸IC</option>
+            </optgroup>
+            <optgroup label="── 奈良・和歌山方面 ──">
+              <option value="46">天理IC（西名阪）</option>
+              <option value="47">郡山IC</option>
+              <option value="48">橿原IC</option>
+            </optgroup>
+            <optgroup label="── 熊野・紀勢方面（紀勢道は無料）──">
+              <option value="49">大宮大台IC（紀勢道）</option>
+              <option value="50">紀勢大内山IC（紀勢道）</option>
+              <option value="51">紀伊長島IC（紀勢道）</option>
+              <option value="52">海山IC（紀勢道）</option>
+              <option value="53">尾鷲北IC（紀勢道）</option>
+              <option value="54">尾鷲南IC（熊野尾鷲道路）</option>
+              <option value="55">三木里IC（熊野尾鷲道路）</option>
+              <option value="56">賀田IC（熊野尾鷲道路）</option>
+              <option value="57">熊野新鹿IC（熊野尾鷲道路）</option>
+              <option value="58">熊野大泊IC（熊野尾鷲道路）</option>
+            </optgroup>
+          </select>
+        </label>
+        <label class="fl">
+          <span>片道回数</span>
+          <select id="trips">
+            <option value="1">片道 1回</option>
+            <option value="2" selected>往復 1回</option>
+            <option value="4">往復 2回</option>
+            <option value="6">往復 3回</option>
+            <option value="8">往復 4回</option>
+            <option value="custom">カスタム</option>
+          </select>
+        </label>
+      </div>
+      <div id="customWrap" style="display:none;margin-bottom:12px">
+        <label class="fl" style="width:120px">
+          <span>片道の回数</span>
+          <input type="number" id="customTrips" min="1" max="99" value="1">
+        </label>
+      </div>
+      <div class="form-grid col2">
+        <label class="fl">
+          <span>燃費（km/L）</span>
+          <input type="number" id="fuel" value="15" min="5" max="30" step="0.5">
+        </label>
+        <label class="fl">
+          <span>ガソリン単価（円/L）</span>
+          <input type="number" id="price" value="160" min="100" max="300" step="1">
+        </label>
+      </div>
+    </div>
+
+    <!-- 結果 -->
+    <div class="result-box" id="tollResult"></div>
+
+    <p style="font-size:11px;color:var(--text3);margin-top:10px;text-align:right">
+      ※高速料金は概算値。正確な料金は <a href="https://dc.c-nexco.co.jp/dc/DriveCompass.html" target="_blank" style="color:var(--accent)">NEXCO中日本</a> でご確認ください。
+    </p>
+  </div>
+
+  <!-- ===== Coming soon ===== -->
+  <div class="tool-panel" id="panel-coming1">
+    <div class="coming-soon">
+      <div class="cs-icon">📐</div>
+      <div style="font-size:15px;font-weight:700;color:var(--text2)">現場計算ツール</div>
+      <p>面積・数量・材料拾い計算など<br>追加予定</p>
+    </div>
+  </div>
+  <div class="tool-panel" id="panel-coming2">
+    <div class="coming-soon">
+      <div class="cs-icon">📋</div>
+      <div style="font-size:15px;font-weight:700;color:var(--text2)">見積補助ツール</div>
+      <p>単価入力・集計・出力など<br>追加予定</p>
+    </div>
+  </div>
+
+</div>
+
+<footer>MATSUSAKA TOOLS &nbsp;|&nbsp; 株式会社ラシックワークス &nbsp;|&nbsp; ローカル動作・データ送信なし</footer>
+
+<script>
+// ── ICデータ ──
+const ICS = [
+  {name:"勢和多気IC",         dist:11,  tollN:400},
+  {name:"伊勢IC",             dist:34,  tollN:1080},
+  {name:"一志嬉野IC",         dist:18,  tollN:660},
+  {name:"久居IC",             dist:27,  tollN:970},
+  {name:"津IC",               dist:38,  tollN:1300},
+  {name:"芸濃IC",             dist:44,  tollN:1560},
+  {name:"伊勢関IC",           dist:33,  tollN:1200},
+  {name:"亀山IC",             dist:50,  tollN:1760},
+  {name:"鈴鹿IC",             dist:62,  tollN:2200},
+  {name:"四日市IC",           dist:73,  tollN:2580},
+  {name:"四日市東IC",         dist:68,  tollN:2400},
+  {name:"桑名IC",             dist:92,  tollN:3200},
+  {name:"桑名東IC",           dist:88,  tollN:3100},
+  {name:"長島IC",             dist:97,  tollN:3400},
+  {name:"弥富IC",             dist:102, tollN:3600},
+  {name:"蟹江IC",             dist:107, tollN:3750},
+  {name:"名古屋西IC",         dist:111, tollN:3900},
+  {name:"小牧IC",             dist:110, tollN:3850},
+  {name:"小牧東IC",           dist:115, tollN:4050},
+  {name:"春日井IC",           dist:120, tollN:4330},
+  {name:"名古屋IC（東名）",   dist:130, tollN:4550},
+  {name:"豊田IC",             dist:145, tollN:5100},
+  {name:"豊川IC",             dist:160, tollN:5600},
+  {name:"岡崎IC",             dist:152, tollN:5350},
+  {name:"安城IC",             dist:148, tollN:5200},
+  {name:"知立IC",             dist:140, tollN:4900},
+  {name:"浜松IC",             dist:215, tollN:7550},
+  {name:"磐田IC",             dist:205, tollN:7200},
+  {name:"袋井IC",             dist:196, tollN:6900},
+  {name:"掛川IC",             dist:185, tollN:6500},
+  {name:"藤枝IC",             dist:260, tollN:9100},
+  {name:"静岡IC",             dist:275, tollN:9650},
+  {name:"各務原IC",           dist:150, tollN:5300},
+  {name:"岐阜羽島IC",         dist:165, tollN:5800},
+  {name:"大垣IC",             dist:175, tollN:6150},
+  {name:"関ヶ原IC",           dist:180, tollN:6300},
+  {name:"草津JCT/IC（名神）", dist:155, tollN:5400},
+  {name:"大津IC",             dist:165, tollN:5800},
+  {name:"京都東IC",           dist:175, tollN:6150},
+  {name:"京都南IC",           dist:185, tollN:6500},
+  {name:"吹田IC（名神）",     dist:220, tollN:7700},
+  {name:"茨木IC",             dist:210, tollN:7400},
+  {name:"豊中IC",             dist:225, tollN:7900},
+  {name:"西宮IC（名神）",     dist:245, tollN:8600},
+  {name:"尼崎IC",             dist:235, tollN:8250},
+  {name:"神戸IC",             dist:265, tollN:9300},
+  {name:"天理IC（西名阪）",   dist:130, tollN:4550},
+  {name:"郡山IC",             dist:140, tollN:4900},
+  {name:"橿原IC",             dist:150, tollN:5300},
+  // 熊野・紀勢方面
+  // 有料区間：松阪IC〜紀伊長島IC（普通車ETC 1,460円）
+  // 無料区間：紀伊長島IC〜尾鷲北IC（紀勢道）、尾鷲北IC以南（熊野尾鷲道路）
+  {name:"大宮大台IC（紀勢道・有料）",       dist:27,  tollN:900},
+  {name:"紀勢大内山IC（紀勢道・有料）",     dist:37,  tollN:1200},
+  {name:"紀伊長島IC（紀勢道・有料区間末）", dist:48,  tollN:1460},
+  {name:"海山IC（紀勢道）",                 dist:61,  tollN:1460, freeNote:"紀伊長島IC以南は無料区間"},
+  {name:"尾鷲北IC（紀勢道）",               dist:69,  tollN:1460, freeNote:"紀伊長島IC以南は無料区間"},
+  {name:"尾鷲南IC（熊野尾鷲道路）",         dist:79,  tollN:1460, freeNote:"熊野尾鷲道路は無料区間"},
+  {name:"三木里IC（熊野尾鷲道路）",         dist:86,  tollN:1460, freeNote:"熊野尾鷲道路は無料区間"},
+  {name:"賀田IC（熊野尾鷲道路）",           dist:93,  tollN:1460, freeNote:"熊野尾鷲道路は無料区間"},
+  {name:"熊野新鹿IC（熊野尾鷲道路）",       dist:100, tollN:1460, freeNote:"熊野尾鷲道路は無料区間"},
+  {name:"熊野大泊IC（熊野尾鷲道路）",       dist:107, tollN:1460, freeNote:"熊野尾鷲道路は無料区間"},
+];
+
+const RATE = {kei:0.8, truck:1.2, largetruck:1.65};
+const RATE_LABEL = {kei:"軽自動車", truck:"中型トラック", largetruck:"大型トラック"};
+const BADGE_CLS = {kei:"badge-kei", truck:"badge-truck", largetruck:"badge-lg"};
+
+function getToll(base, car, disc){
+  let t = Math.round(base * RATE[car] / 10) * 10;
+  if(disc !== "normal") t = Math.round(t * 0.7 / 10) * 10;
+  return t;
+}
+
+function calc(){
+  const ic    = ICS[+document.getElementById("destIC").value];
+  const car   = document.getElementById("carType").value;
+  const disc  = document.getElementById("discount").value;
+  const fuelV = parseFloat(document.getElementById("fuel").value) || 15;
+  const priceV= parseFloat(document.getElementById("price").value) || 170;
+  const tripsEl = document.getElementById("trips");
+  const trips = tripsEl.value === "custom"
+    ? (parseInt(document.getElementById("customTrips").value) || 1)
+    : parseInt(tripsEl.value);
+
+  const toll1     = getToll(ic.tollN, car, disc);
+  const tollTotal = toll1 * trips;
+  const totalDist = ic.dist * trips;
+  const liters    = totalDist / fuelV;
+  const gasCost   = Math.round(liters * priceV);
+  const total     = tollTotal + gasCost;
+  const discLabel = disc==="normal" ? "平日ETC" : disc==="holiday" ? "休日割引ETC" : "深夜割引ETC";
+
+  document.getElementById("tollResult").innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:${ic.freeNote ? '6px' : '14px'};flex-wrap:wrap">
+      <strong style="font-size:15px">${ic.name}</strong>
+      <span class="badge badge-dist">${ic.dist} km</span>
+      <span class="badge ${BADGE_CLS[car]}">${RATE_LABEL[car]}</span>
+    </div>
+    ${ic.freeNote ? `<div style="font-size:12px;color:#1a5c3a;background:#e8f3ed;border-radius:6px;padding:5px 10px;margin-bottom:12px">⚠️ ${ic.freeNote}。高速料金は松阪IC→勢和多気IC分（${toll1.toLocaleString()}円）のみ。</div>` : ''}
+    <div class="result-grid">
+      <div class="metric"><div class="ml">高速料金（片道）</div><div class="mv">${toll1.toLocaleString()}円</div></div>
+      <div class="metric"><div class="ml">高速料金（×${trips}回）</div><div class="mv">${tollTotal.toLocaleString()}円</div></div>
+      <div class="metric"><div class="ml">ガソリン代合計</div><div class="mv">${gasCost.toLocaleString()}円</div></div>
+    </div>
+    <div class="result-row"><span>走行距離合計</span><span class="rv">${Math.round(totalDist).toLocaleString()} km</span></div>
+    <div class="result-row"><span>使用ガソリン量</span><span class="rv">${liters.toFixed(1)} L</span></div>
+    <div class="result-row"><span>割引区分</span><span class="rv">${discLabel}</span></div>
+    <div class="total-row">
+      <span class="tl">合計（高速＋ガソリン）</span>
+      <span class="tv">${total.toLocaleString()}円</span>
+    </div>
+  `;
+}
+
+// タブ切り替え
+document.getElementById("tabNav").addEventListener("click", e=>{
+  const btn = e.target.closest(".tab-btn");
+  if(!btn) return;
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".tool-panel").forEach(p=>p.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("panel-"+btn.dataset.target).classList.add("active");
+});
+
+// 高速料金イベント
+document.getElementById("trips").addEventListener("change", e=>{
+  document.getElementById("customWrap").style.display = e.target.value==="custom"?"block":"none";
+  calc();
+});
+["carType","discount","destIC","fuel","price","customTrips"].forEach(id=>{
+  const el = document.getElementById(id);
+  el.addEventListener("change", calc);
+  el.addEventListener("input", calc);
+});
+
+calc();
+</script>
+</body>
+</html>
